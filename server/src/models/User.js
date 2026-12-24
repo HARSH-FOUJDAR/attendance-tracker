@@ -1,15 +1,21 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
     password: { type: String, required: true, select: false },
-    role: { type: String, enum: ['admin', 'employee'], default: 'employee' },
-    department: { type: String, trim: true, default: '' },
+    role: { type: String, enum: ["admin", "employee"], default: "employee" },
+    department: { type: String, trim: true, default: "" },
     active: { type: Boolean, default: true },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-export default mongoose.model('User', userSchema);
+export default mongoose.model("User", userSchema);
