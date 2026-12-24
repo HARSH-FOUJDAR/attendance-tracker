@@ -1,32 +1,62 @@
-export async function api(path, { method = "GET", body, raw } = {}) {
-  const token = sessionStorage.getItem("token");
-  const res = await fetch(`/api${path}`, {
-    method,
-    headers: {
-      ...(body && { "Content-Type": "application/json" }),
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: body && JSON.stringify(body),
+const BASE_URL = "https://attendance-tracker-9toz.onrender.com/api";
+
+export async function api(endpoint, options = {}) {
+  const token = localStorage.getItem("token");
+  const { raw, ...fetchOptions } = options;
+
+  const headers = {
+    ...(raw ? {} : { "Content-Type": "application/json" }),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...fetchOptions.headers,
+  };
+
+  const response = await fetch(`${BASE_URL}${endpoint}`, {
+    ...fetchOptions,
+    headers,
+    body:
+      fetchOptions.body && typeof fetchOptions.body !== "string"
+        ? JSON.stringify(fetchOptions.body)
+        : fetchOptions.body,
   });
-  if (res.status === 401 && token) {
-    sessionStorage.removeItem("token");
-    location.reload();
+
+  if (!response.ok) {
+    const text = await response.text();
+    let message = text;
+
+    try {
+      message = JSON.parse(text).message || text;
+    } catch {}
+
+    if (response.status === 401) {
+      localStorage.removeItem("token");
+    }
+
+    throw new Error(message || "API request failed");
   }
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.message || "Request failed. Is the server running?");
-  }
-  return raw ? res.blob() : res.json();
+
+  if (raw) return response.blob();
+
+  const text = await response.text();
+  return text ? JSON.parse(text) : {};
 }
 
-const zone = "Asia/Kolkata"; // keep in sync with TIMEZONE in server/.env
-export const time = (d) =>
-  d
-    ? new Date(d).toLocaleTimeString("en-IN", {
-        timeZone: zone,
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : "-";
-export const today = () =>
-  new Date().toLocaleDateString("en-CA", { timeZone: zone });
+// Current date: YYYY-MM-DD
+export function today() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+// Format date/time
+export function time(value) {
+  if (!value) return "";
+
+  return new Date(value).toLocaleTimeString("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}

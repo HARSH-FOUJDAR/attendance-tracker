@@ -88,6 +88,7 @@ export default function Admin() {
         e.department?.toLowerCase().includes(q)
     );
   }, [employees, q]);
+  
 
   const s = daily.summary || {};
 

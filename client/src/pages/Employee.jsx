@@ -1,21 +1,28 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, time, today } from '../api.js';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api, time, today } from "../api.js";
+import axios from "axios";
 
 export default function Employee() {
   const [month, setMonth] = useState(today().slice(0, 7));
   const [data, setData] = useState({ today: null, records: [] });
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
+
     try {
       const res = await api(`/attendance/me?month=${month}`);
-      setData(res);
-      setError('');
+
+      setData({
+        today: res.today || null,
+        records: res.records || [],
+      });
+
+      setError("");
     } catch (e) {
-      setError(e?.message || 'Failed to load attendance records.');
+      setError(e?.message || "Failed to load attendance records.");
     } finally {
       setLoading(false);
     }
@@ -27,13 +34,13 @@ export default function Employee() {
 
   async function punch(action) {
     if (busy) return;
-    setError('');
+    setError("");
     setBusy(true);
     try {
-      await api(`/attendance/${action}`, { method: 'POST' });
+      await api(`/attendance/${action}`, { method: "POST" });
       await load();
     } catch (e) {
-      setError(e?.message || `Unable to ${action.replace('-', ' ')}.`);
+      setError(e?.message || `Unable to ${action.replace("-", " ")}.`);
     } finally {
       setBusy(false);
     }
@@ -52,10 +59,10 @@ export default function Employee() {
   }, [data.records]);
 
   const todayStatus = !t
-    ? { label: 'Not Checked In', className: 'Absent' }
+    ? { label: "Not Checked In", className: "Absent" }
     : !t.checkOut
-      ? { label: 'Checked In', className: 'Present' }
-      : { label: 'Shift Complete', className: 'Late' };
+      ? { label: "Checked In", className: "Present" }
+      : { label: "Shift Complete", className: "Late" };
 
   return (
     <div className="stack">
@@ -79,11 +86,11 @@ export default function Employee() {
         <div className="grid punch-times">
           <div className="punch-box">
             <span className="stat-label">Check In</span>
-            <strong className="punch-value">{time(t?.checkIn) || '—'}</strong>
+            <strong className="punch-value">{time(t?.checkIn) || "—"}</strong>
           </div>
           <div className="punch-box">
             <span className="stat-label">Check Out</span>
-            <strong className="punch-value">{time(t?.checkOut) || '—'}</strong>
+            <strong className="punch-value">{time(t?.checkOut) || "—"}</strong>
           </div>
         </div>
 
@@ -91,17 +98,17 @@ export default function Employee() {
           <button
             type="button"
             disabled={!!t || busy || loading}
-            onClick={() => punch('check-in')}
+            onClick={() => punch("check-in")}
           >
-            {busy && !t ? 'Checking in...' : 'Check In'}
+            {busy && !t ? "Checking in..." : "Check In"}
           </button>
           <button
             type="button"
             className="secondary"
             disabled={!t || !!t.checkOut || busy || loading}
-            onClick={() => punch('check-out')}
+            onClick={() => punch("check-out")}
           >
-            {busy && t && !t.checkOut ? 'Checking out...' : 'Check Out'}
+            {busy && t && !t.checkOut ? "Checking out..." : "Check Out"}
           </button>
         </div>
       </section>
@@ -109,15 +116,15 @@ export default function Employee() {
       <section className="stats" aria-label="Monthly attendance summary">
         <div className="card stat-card stat-present">
           <span className="stat-label">Days Present</span>
-          <strong>{loading ? '—' : stats.present}</strong>
+          <strong>{loading ? "—" : stats.present}</strong>
         </div>
         <div className="card stat-card stat-late">
           <span className="stat-label">Late Days</span>
-          <strong>{loading ? '—' : stats.late}</strong>
+          <strong>{loading ? "—" : stats.late}</strong>
         </div>
         <div className="card stat-card">
           <span className="stat-label">Total Hours</span>
-          <strong>{loading ? '—' : stats.hours}</strong>
+          <strong>{loading ? "—" : stats.hours}</strong>
         </div>
       </section>
 
@@ -165,12 +172,12 @@ export default function Employee() {
                 data.records.map((r) => (
                   <tr key={r._id}>
                     <td className="cell-strong">{r.date}</td>
-                    <td>{time(r.checkIn) || '—'}</td>
-                    <td>{time(r.checkOut) || '—'}</td>
-                    <td>{r.hours ?? '—'}</td>
+                    <td>{time(r.checkIn) || "—"}</td>
+                    <td>{time(r.checkOut) || "—"}</td>
+                    <td>{r.hours ?? "—"}</td>
                     <td>
-                      <span className={`tag ${r.late ? 'Late' : 'Present'}`}>
-                        {r.late ? 'Late' : 'Present'}
+                      <span className={`tag ${r.late ? "Late" : "Present"}`}>
+                        {r.late ? "Late" : "Present"}
                       </span>
                     </td>
                   </tr>

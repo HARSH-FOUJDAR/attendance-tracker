@@ -16,10 +16,10 @@ export default function App() {
     setUser(null);
   }, []);
 
-  const handleLogin = useCallback(({ token, user: loggedInUser }) => {
-    sessionStorage.setItem("token", token);
-    setUser(loggedInUser);
-  }, []);
+  function handleLogin(data) {
+    localStorage.setItem("token", data.token);
+    setUser(data.user);
+  }
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
